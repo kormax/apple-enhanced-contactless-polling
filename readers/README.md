@@ -356,7 +356,7 @@ ECP configuration is performed using a proprietary NCI parameter `A0 6C`. The fo
 
 The 34-byte NCI payload (`22`) contains a single parameter. Its 30-byte value (`1E`) starts with `LL`, followed by the ECP frame (including `6A` and the version byte, without CRC) and zero padding.
 
-Bits 0–6 of `LL` specify the frame length in bytes. Bit 7 selects NFC-B when set. For an 8-byte frame, `LL` is `08` for NFC-A or `88` for NFC-B.
+Bits 0-6 of `LL` specify the frame length in bytes. Bit 7 selects NFC-B when set. For an 8-byte frame, `LL` is `08` for NFC-A or `88` for NFC-B.
 
 The following NFC-A example uses a 16-byte ECP2 frame (`LL=10`) and 13 bytes of padding. All 8 bytes of the reader group identifier are set to zero.
 
@@ -715,7 +715,7 @@ If you have a demo implementation in any language, feel free to add it to the [i
   - MagTek: [DynaFlex II Go command reference](https://www.magtek.com/content/documentationfiles/d998200597.pdf#page=111), p. 111;
   - REYAX: [RYRR30D AT command guide](https://reyax.com/upload/products_download/download_file/RYRR30D_AT_Command.pdf#page=4), `AT+APPLE`, p. 4;
   - VTAP: [Access settings](https://help.vtapnfc.com/en/Content/VTAP-Commands/Config-txt-Access-settings.htm) and [remote-management commands](https://help.vtapnfc.com/en/Content/VTAP-Commands/Remote-mgmt-commands.htm);
-  - TWN4: Simple Protocol DocRev26, pp. 10–14, and parameter 44 in `twn4.sys.h`;
+  - TWN4: Simple Protocol DocRev26, pp. 10-14, and parameter 44 in `twn4.sys.h`;
   - Paragon ID: [CNA/Keyple GEN5XX PC/SC plugin](https://github.com/calypsonet/keyple-plugin-cna-paragonid-gen5xx-pcsc-jvm-lib/tree/4f96d300caabf2f677b9738280110a46a953c3ea), especially `FirmwareCscCommandId`, `ParagonIDGen5xxDeviceAdapter` and `EcpProperties`;
   - Digital Logic: [uFR Zero specific features](https://www.d-logic.com/docs/uFCoder-API/group___reader_and_library__u_f_r_zero_specific_features.html) and the native uFCoder encoders in Smart Tap Terminal 1.3.0.0;
   - PN7161: [PN7160/PN7161 datasheet](https://www.nxp.com/docs/en/data-sheet/PN7160_PN7161.pdf), [ECP configuration and discovery lifecycle](https://github.com/rednblkx/homekey-esp32/blob/e73fbe9915b75b5b7596dd6a00bcb44eea7b6793/main/Pn7160Reader.cpp) and [NCI command transport](https://github.com/rednblkx/pn7160/blob/db5cb56b2ccfbaa4c30879043a3597bd6c7d53c8/src/pn7160.cpp).

@@ -514,11 +514,18 @@ The following table presents the known encoding scheme, with bit 00 being the ri
 
 To find a bit responsible for your card network, you can modify a particular bit inside the mask. Afterward, having activated a specific card brand for express mode on your device, observe if the express mode will activate when brought near to a test reader.
 
-Known unsupported networks (not represented in the table above):
-- China Union Pay (CUP).
+The following networks are not represented in the table above. Info on where they are enabled is based on Apple's [transit agency list](https://smp-device-content.apple.com/static/region/v2/marketgeos-ad96b072-bd96-4d3c-aff6-6cc477f0d88a.json):
 
-Known supported networks with unmapped bits (present in the field but undefined in the table):
-- Cartes Bancaires (CB) — confirmed to function, but the corresponding byte/bit has not yet been identified.
+| Network                                                                                     | Express mode  | Notes                                                                                               |
+|---------------------------------------------------------------------------------------------|---------------|-----------------------------------------------------------------------------------------------------|
+| Cartes Bancaires (CB)                                                                       | Supported     | Enabled in Lyon, Dreux and Montargis                                                                |
+| Mada                                                                                        | Supported     | Enabled in Riyadh                                                                                   |
+| China Union Pay (CUP)                                                                       | Not supported |                                                                                                     |
+| Interac                                                                                     | Not supported | According to [Apple](https://www.apple.com/ca/apple-pay/), requires double-clicking the side button |
+| eftpos                                                                                      | Unknown       | Not enabled in Brisbane, Melbourne, Perth and Sydney                                                |
+| PagoBANCOMAT                                                                                | Unknown       | Not enabled in Turin and Tuscany                                                                    |
+| Mir                                                                                         | Unknown       | Not enabled in Kazan                                                                                |
+| Bancontact, BankAxept, Dankort, Elo, Girocard, Himyan, Jaywan, Meeza, MyDebit, NAPAS, RuPay | Unknown       | No local transit agencies in the list                                                               |
 
 
 ## Strong customer authentication
