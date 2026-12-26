@@ -603,6 +603,69 @@ After some experimentation, the following changes to the behavior have been noti
 Judging from this information, it is safe to assume that this mode disables regular transaction status tracking and end-condition fulfillment, allowing even an incompatible/slow/unique reader to conduct any NFC transaction sequences imaginable, with DESELECTs/TRESETs and so on. Extra time compared to regular NFC auth is also given to accommodate all possible service processes and communication delays.
 
 
+## Express mode configuration on the Secure Element
+
+Express mode configuration is performed via the CRS applet (`A00000015143525300`) inside of the Secure Element.  
+When express mode is enabled or disabled for a pass, the device rewrites the whole express configuration using a proprietary ISO7816 command with `CLA=80`, `INS=F3`, `P1=00`:
+1. `P2=01` declares the total length of the configuration, encoded as 2 bytes;
+2. `P2=02` writes the configuration. If it does not fit into a single command, it is split into chunks of up to 255 bytes. Status `6310` is returned when more data is expected, `9000` when the configuration is complete;
+3. `P2=03` with no data returns a SHA-256 hash of the current configuration inside of tag `A0`. It is presumably used to check if the configuration has to be rewritten, as no write follows when it is already up to date.
+
+The configuration is a BER-TLV template with tag `E2`, which can contain the following tags:
+
+| Tag | Purpose                                        | Note                                                                                                                                                                                                                                                            |
+|-----|------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| C3  | Table of AIDs with express mode enabled        | Each entry consists of a 1-byte AID length, the AID, and a 1-byte [entry type](#entry-types). Offsets in other tags are 2-byte big-endian values counted from the start of the `C3` value. Each offset points to the AID length byte of the corresponding entry |
+| C4  | Offset of the AID for FeliCa `suica`           |                                                                                                                                                                                                                                                                 |
+| C5  | Offset of the AID for `generic.type_a`         | Triggered by a field that contains NFC-A polling. Encountered with T-Union and Ruubypay                                                                                                                                                                         |
+| C6  | Offset of the AID for `generic.type_a`         | Triggered by a field that contains NFC-A or NFC-B polling. Special case for T-Money                                                                                                                                                                             |
+| C7  | Mapping of TCIs to AIDs                        | Each entry consists of a 3-byte TCI and a 2-byte offset                                                                                                                                                                                                         |
+| C8  | Mapping of open-loop payment networks to AIDs  | Each entry consists of a 1-byte bit number from the [EMV brand support mask](#emv-transit-fallback) and a 2-byte offset                                                                                                                                         |
+| C9  | Flags                                          | Bit 01 indicates fast path (activation of applets in advance). Values `000f` and `000d` have been encountered with fast path enabled and disabled respectively. Meaning of the remaining bits is unknown                                                        |
+| CA  | Offset of the AID for FeliCa `cathay`          |                                                                                                                                                                                                                                                                 |
+| CB  | List of [RF modifiers](#rf-modifiers) for TCIs | Each entry consists of a 3-byte TCI and a 1-byte modifier value                                                                                                                                                                                                 |
+| CC  | RF modifier for `generic.type_a`               | Only the value `02` has been encountered                                                                                                                                                                                                                        |
+
+When express mode is disabled for all passes, only an empty AID table is written: `E2 02 C3 00`.
+
+### Entry types
+
+The type depends on how express mode is triggered for the applet, with separate values for MIFARE applets and for applets that support Step-Up:
+
+| Type | Meaning                     | Encountered with                                                          |
+|------|-----------------------------|---------------------------------------------------------------------------|
+| 01   | FeliCa (`suica`, `cathay`)  | Suica, Octopus                                                            |
+| 02   | ECP2 (TCI or open-loop)     | EMV cards, Navigo, HOP Fastpass, Ventra, car keys, HID Seos               |
+| 03   | GenericA (`generic.type_a`) | T-Union, T-Money, Ruubypay                                                |
+| 04   | MIFARE applet               | Clipper, TAP, SmarTrip, PRESTO, MARTA, Bee Network, DESFire access passes |
+| 05   | Applet with Step-Up support | Home Key, Aliro                                                           |
+
+When determining the entry type, `04` and `05` take priority over the others. For instance, car keys and Home Key use the same applet module, but have types `02` and `05` respectively.
+
+According to iOS firmware, the highest bit (`80`) can be combined with types `01`-`03` to mark an entry that uses GlobalPlatform group activation, where multiple applets of a single pass are activated together. This flag has not been encountered IRL.
+
+### RF modifiers
+
+Apple devices keep a list of transit TCIs that have an "RF modifier" assigned to them. It is distributed as a part of the `com.apple.MobileAsset.AppletTranslationLibraryAssets` asset, under the `expressMode.rfModifierTCIs` key of `ATLConfiguration.plist`.
+
+Each entry consists of a 3-byte TCI followed by a 1-byte modifier value. The following TCIs have been encountered, all with a modifier value of `01`:
+
+| TCI      | Known as | Notes                    |
+|----------|----------|--------------------------|
+| 03 00 03 | MBTA     |                          |
+| 03 00 04 | Brisbane | Cubic Tri-Reader 3 (TR3) |
+| 03 00 06 | MTA      | Cubic Tri-Reader 3 (TR3) |
+| 03 00 07 | Clipper  |                          |
+| 03 04 10 | Unknown  |                          |
+| 03 0a 60 | Unknown  | Access-IS reader         |
+| 03 0b 30 | Lyon     |                          |
+| 03 0c 54 | RLA      |                          |
+
+If express mode is enabled for at least one pass, the whole list is written under tag `CB` regardless of what passes are installed on the device. A separate modifier for `generic.type_a`, which is not tied to a TCI, is written under tag `CC`.
+
+Presumably, those modifiers change RF and timing parameters of the device in order to accommodate readers that have issues with the default ones.
+
+
 ## Polling Loop Annotations
 
 Android 15 introduced three brand-new concepts to the operating system's NFC stack:
@@ -800,6 +863,7 @@ A couple of tips:
   - Apple resources:
     - [Apple Developer Documentation](https://developer.apple.com/documentation/);
     - [Apple Wallet configuration json](https://smp-device-content.apple.com/static/region/v2/config.json);
+    - [Apple Applet Translation Library asset catalog](https://mesu.apple.com/assets/com_apple_MobileAsset_AppletTranslationLibraryAssets/com_apple_MobileAsset_AppletTranslationLibraryAssets.xml) - contains links to assets with `ATLConfiguration.plist`;
     - [Apple mention of ECP as Enhanced Contactless Protocol](https://developer.apple.com/videos/play/wwdc2020/10006/?time=1023);
     - [Apple Platform Security](https://help.apple.com/pdf/security/en_US/apple-platform-security-guide.pdf) [(Archive)](https://web.archive.org/web/20230812060036/https://help.apple.com/pdf/security/en_US/apple-platform-security-guide.pdf).
     - [Apple Wallet Access Program](https://register.apple.com/resources/docs/apple-pay/access/program-guide/requirements/#enhanced-contactless-polling-ecp-protocol) [(Archive)](https://web.archive.org/web/20240229194938/https://register.apple.com/resources/docs/apple-pay/access/program-guide/requirements/#enhanced-contactless-polling-ecp-protocol) - official description of Enhanced Contactless Polling;
