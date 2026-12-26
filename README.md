@@ -102,7 +102,7 @@ When the device makes a routing decision, it usually shows a card image with a s
 The moment when this happens depends on the underlying protocol:
 - FeliCa: immediately after the routing decision is made;
 - EMV: after the ISO7816 AID of the payment network is selected;
-- T-Union/T-Money: immediately after the routing decision is made;
+- T-Union/T-Money/FMCOS: immediately after the routing decision is made;
 - VAS: after attempted `GET_DATA` for a known `passIssuerIdentifier`;
 - Calypso: after a matching ISO7816 AID is selected;
 - Mifare: after a valid ISO7816 AID or native Mifare AID selection;
@@ -217,6 +217,7 @@ In normal deployments, a reader polls only for one express-mode technology at a 
     * CJRC (`suica`) / Octopus (`cathay`) - chosen randomly depending on which frame is seen first.
 3. GenericA (`generic.type_a`):
    * T-Money Korea / T-Union China - only one can be enabled at a time.
+   * Ruubypay Beijing (FMCOS).
 4. ~~QuickMode/SinglePoll~~ (`quickmode`) - deprecated precursor to `generic.type_a` which wasn't compatible with ECP.
 
 <sub>There could be more valid express mode qualifiers available, but they have to be verified to be used on real passes before being listed here. If you have any info, feel free to create a PR.</sub>
@@ -549,17 +550,18 @@ Following protocols have implicit transaction status detection:
 | Protocol name | Success condition                                                                                             | Failure condition                        | Notes                                                                                                                                                                                                                                                                          |
 |---------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | T-Union       | DESELECT/TRESET after AID selection                                                                           | DESELECT/TRESET before success condition |                                                                                                                                                                                                                                                                                |
+| FMCOS         | DESELECT/TRESET after AID selection                                                                           | DESELECT/TRESET before success condition | Used by SPTCC (Legacy China Transit) and Ruubypay (Beijing)                                                                                                                                                                                                                    |
 | Calypso       | DESELECT/TRESET after AID selection                                                                           | DESELECT/TRESET before success condition |                                                                                                                                                                                                                                                                                |
 | T-Money       | DESELECT/TRESET after SELECT + any successful protocol command                                                | DESELECT/TRESET before success condition |                                                                                                                                                                                                                                                                                |
 | FeliCa        | 0.5 second delay after TRESET if REQUEST_SERVICE(`0x02`) has been used. 5 second delay after TRESET otherwise | READ/WRITE commands with invalid keys    | Current success condition causes lots of confusion for users, as a top-up machine may do a TRESET and an additional POLLING for data verification, but it causes a check mark to appear thus misleading users, making them think that they can take the device out prematurely |
 | EMV           | Cryptogram generation (EMV mode) or magstripe data read (MAG compatibility mode)                              | DESELECT/TRESET before success condition |                                                                                                                                                                                                                                                                                |
 | VAS           | Successful GET_DATA followed with a DESELECT/TRESET                                                           | DESELECT/TRESET after failed GET_DATA    |                                                                                                                                                                                                                                                                                |
 
-Other protocols supported by Apple Wallet, such as:
-- BMAC, SPTCC (Legacy China Transit);
-- Seos.  
+Success conditions for the following protocols were not researched due to lack of samples to do tests on:
+- BMAC (Legacy China Transit);
+- Seos.
 
-Were not researched due to lack of samples to do tests on. If you have access to any of them (on a device), feel free to add info in a PR.
+If you have access to any of them (on a device), feel free to add info in a PR.
 
 
 ## Service mode
