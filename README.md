@@ -590,17 +590,82 @@ Success conditions for the following protocols were not researched due to lack o
 If you have access to any of them (on a device), feel free to add info in a PR.
 
 
+## Transaction timers
+
+For UX and security reasons, Apple limits the amount of time a pass can stay authorized during a transaction.  
+The limit depends on how the pass was authorized:
+
+| Mode                          | Limit                                                   |
+|-------------------------------|---------------------------------------------------------|
+| Manual authorization          | 60 seconds in total, 30 seconds to enter a reader field |
+| [Service mode](#service-mode) | 60 seconds                                              |
+| Express mode                  | 90 seconds                                              |
+
+Some applets also have an inactivity timer. If the reader does not send another command within a certain period of time, the applet may report an activity timeout to the device, even if there was no DESELECT/TRESET or loss of field.
+
+In most cases, timers are configured by sending proprietary commands to the applet.
+
+| Protocol       | Timer                                                    | Notes                                                                                                                                   |
+|----------------|----------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| FMCOS          | Depends on the [last command](#command-dependent-timers) |                                                                                                                                         |
+| BMAC           | Depends on the [last command](#command-dependent-timers) | Protocol is presumed based on the applet module identifier                                                                              |
+| T-Union        | Three timers of unknown purpose                          | The device reads the transaction history of the pass and selects timer values depending on the city where the last transaction was made |
+| Calypso        | 125 ms after DESELECT                                    | Runs on the device instead of the applet. Canceled by a new SELECT.                                                                     |
+| Mifare DESFire | Unknown                                                  | Applet reports an activity timeout, but its duration has not been found                                                                 |
+| T-Money        | Unknown                                                  | No timer configuration has been found                                                                                                   |
+| FeliCa         | 0.5 or 5 seconds after TRESET                            | Described in [success conditions](#success-conditions)                                                                                  |
+
+### Command-dependent timers
+
+FMCOS and BMAC applets have a separate timer value for each command.
+
+Timer configuration is performed using a proprietary ISO7816 command with `CLA=80`, `INS=CE`, `P1=10`, `P2=00`. Each entry consists of a 1-byte length, command bytes and a 2-byte big-endian timer value.
+
+Commands seem to be matched by `INS`, `INS P1` or `INS P1 P2`:
+
+| Protocol | Command         | Value (ms) | Notes                                                  |
+|----------|-----------------|------------|--------------------------------------------------------|
+| FMCOS    | `A4`            | 700        | SELECT                                                 |
+| FMCOS    | `50 03 02`      | 800        | INITIALIZE FOR CAPP PURCHASE                           |
+| FMCOS    | `50`            | 30000      | Other INITIALIZE commands, such as INITIALIZE FOR LOAD |
+| FMCOS    | `52`            | 500        | CREDIT FOR LOAD                                        |
+| FMCOS    | `84`            | 800        | GET CHALLENGE                                          |
+| FMCOS    | `B2`            | 900        | READ RECORD                                            |
+| FMCOS    | `D6`            | 600        | UPDATE BINARY                                          |
+| FMCOS    | `FF FF FF`      | 200        | Presumably any other command                           |
+| BMAC     | `B0 84 00`      | 900        | READ BINARY                                            |
+| BMAC     | `B0 95 00`      | 600        | READ BINARY                                            |
+| BMAC     | `B0 9B 00`      | 700        | READ BINARY                                            |
+| BMAC     | `B0 97`         | 30000      | READ BINARY                                            |
+| BMAC     | `B2 01 9C`      | 30000      | READ RECORD                                            |
+| BMAC     | `B2 03 9C`      | 400        | READ RECORD                                            |
+| BMAC     | `B2 [01-0A] C4` | 30000      | READ RECORD                                            |
+| BMAC     | `E2 00 30`      | 500        | APPEND RECORD                                          |
+| BMAC     | `50`            | 30000      | INITIALIZE commands                                    |
+| BMAC     | `84`            | 600        | GET CHALLENGE                                          |
+| BMAC     | `FF FF FF`      | 250        | Presumably any other command                           |
+
+
 ## Service mode
 
 Service mode, also called "Plastic card mode" is a feature that is available on some contactless passes. It is intended to be used when you need to give a device to someone to conduct service/help operations with the card.
 
 After some experimentation, the following changes to the behavior have been noticed when this mode is activated:  
-- Device increases the grace period before it ends the NFC authorization;
-- TRESET/DESELECT, implicit, explicit transaction end conditions do not end the NFC session;
-- Device generates a transaction notification/receipt after the service mode period ends (No SE notifications to the SEP?).  
+- TRESET/DESELECT, implicit and explicit transaction end conditions do not end the NFC session;
+- Device generates a transaction notification/receipt after the service mode period ends.  
 
 
-Judging from this information, it is safe to assume that this mode disables regular transaction status tracking and end-condition fulfillment, allowing even an incompatible/slow/unique reader to conduct any NFC transaction sequences imaginable, with DESELECTs/TRESETs and so on. Extra time compared to regular NFC auth is also given to accommodate all possible service processes and communication delays.
+When this mode is enabled, the device ignores transaction start, end and inactivity timeout events. This allows even an incompatible/slow/unique reader to conduct multiple NFC transactions, with DESELECTs/TRESETs and so on, without requiring the user to authorize the pass again.
+
+Service mode is enabled by sending a different configuration to the applet. The regular configuration is restored when the mode is disabled:
+
+| Protocol       | Regular configuration                                                   | Service mode configuration                     | Notes                                                                                                                                   |
+|----------------|-------------------------------------------------------------------------|------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| Mifare DESFire | `80 CE 00 00 00`, `80 CE 13 00 01 EE 00`                                | `80 CE 00 00 00`, `80 CE 10 00 03 FF 7F FF 00` | `EE` matches the command code of [NOTIFY_TRANSACTION_SUCCESS](#success-conditions). `7F FF` could be an inter-command timer of 32767 ms |
+| T-Union        | `80 CF 00 00 00`                                                        | `80 CF 01 00 00`                               |                                                                                                                                         |
+| T-Money        | `80 CF 00 00 00`                                                        | `80 CF 01 00 00`                               |                                                                                                                                         |
+| Calypso        | `80 F9 00 00 00`, followed by `80 F0` and `80 F2` commands              | `80 F9 80 00 00`                               |                                                                                                                                         |
+| FMCOS, BMAC    | `80 CE 10 00` with [timers for each command](#command-dependent-timers) | `80 CE 10 00 06 05 FF FF FF 75 30 00`          |                                                                                                                                         |
 
 
 ## Express mode configuration on the Secure Element
