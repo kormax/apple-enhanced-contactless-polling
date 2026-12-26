@@ -228,6 +228,7 @@ In normal deployments, a reader polls only for one express-mode technology at a 
 
 - If polling for both ECP and FeliCa, the device will sometimes display the FeliCa pass in animation while actually selecting and emulating the ECP-triggered pass. The frequency of this bug depends on the polling loop interval.  
 - In iOS 17 the new NameDrop frame does not follow the aforementioned rules fully, as the device reacts to it with an animation on the first iteration, although the response itself is still returned as presented in examples.
+- According to [one of Apple's patents](https://patents.google.com/patent/US11200557B2/en) (Fig. 11), a device that intends to use VAS may answer the ECP frame (VASUP-A) directly with ATV-A, after which the reader proceeds with regular NFC-A anticollision and activation. This behavior hasn't been observed on recent iPhone models. It is unknown if older models or iOS versions supported it.
 
 
 # Structure
