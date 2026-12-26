@@ -214,7 +214,7 @@ In normal deployments, a reader polls only for one express-mode technology at a 
    1. Primary (`ecp.2.tci`);
    2. EMV Fallback (`ecp.2.open_loop`).
 2. FeliCa (`felica.*`):
-    * CJRC (`suica`) / Octopus (`cathay`) - chosen randomly depending on which frame is seen first.
+    * CJRC: Suica, PASMO, ICOCA (`suica`) / Octopus (`cathay`) - chosen randomly depending on which frame is seen first.
 3. GenericA (`generic.type_a`):
    * T-Money Korea / T-Union China - only one can be enabled at a time.
    * Ruubypay Beijing (FMCOS).
@@ -340,15 +340,21 @@ Note that CRC A/B, ECP Header, Configuration bytes are omitted from this table.
 | Transit                                     | 02      | 01   | 00             | XX XX XX     | XX XX XX XX XX             | Bruteforce based on TFL example              | TCI refers to a transit agency, Data is a mask of allowed EMV payment networks for fallback                                                                       |
 | Transit: Ventra                             | 02      | 01   | 00             | 03 00 00     | ?? ?? ?? ?? ??             | Bruteforce                                   | Chicago                                                                                                                                                           |
 | Transit: HOP Fastpass                       | 02      | 01   | 00             | 03 04 00     | ?? ?? ?? ?? ??             | Bruteforce                                   | Portland                                                                                                                                                          |
+| Transit: MARTA                              | 02      | 01   | 00             | 03 04 08     | ?? ?? ?? ?? ??             | Sniffing                                     | Atlanta                                                                                                                                                           |
 | Transit: WMATA                              | 02      | 01   | 00             | 03 00 01     | ?? ?? ?? ?? ??             | Bruteforce                                   | Washington, DC                                                                                                                                                    |
 | Transit: MBTA                               | 02      | 01   | 00             | 03 00 03     | 7f 00 00 00 00             | Sniffing                                     | MBTA Boston                                                                                                                                                       |
 | Transit: TFL                                | 02      | 01   | 00             | 03 00 02     | 79 00 00 00 00             | Sniffing: Payment Village/Proxmark community | Transit For London; Allows Amex, Visa, Mastercard, Maestro, VPay                                                                                                  |
+| Transit: Brisbane                           | 02      | 01   | 00             | 03 00 04     | ?? ?? ?? ?? ??             | Configuration                                | Brisbane                                                                                                                                                          |
 | Transit: LA Tap                             | 02      | 01   | 00             | 03 00 05     | ?? ?? ?? ?? ??             | Bruteforce                                   | Los Angeles                                                                                                                                                       |
+| Transit: MTA                                | 02      | 01   | 00             | 03 00 06     | ?? ?? ?? ?? ??             | Configuration                                | New York                                                                                                                                                          |
 | Transit: Clipper                            | 02      | 01   | 00             | 03 00 07     | ?? ?? ?? ?? ??             | Bruteforce                                   | San Francisco Bay Area                                                                                                                                            |
 | Transit: Skåne                              | 02      | 01   | 00             | 03 08 00     | 78 00 00 00 00             | Sniffing                                     | Malmö                                                                                                                                                             |
 | Transit: Navigo                             | 02      | 01   | 00             | 03 09 5a     | 00 00 00 00 00             | Bruteforce/Sniffing                          | Île-de-France Mobilités Paris                                                                                                                                     |
 | Transit: Presto                             | 02      | 01   | 00             | 03 09 60     | ?? ?? ?? ?? ??             | Bruteforce                                   | Metrolinx Toronto                                                                                                                                                 |
 | Transit: KPT                                | 02      | 01   | 00             | 03 0a 85     | 78 00 00 00 00             | Sniffing                                     | Kyiv Public Transport                                                                                                                                             |
+| Transit: Lyon                               | 02      | 01   | 00             | 03 0b 30     | ?? ?? ?? ?? ??             | Sniffing                                     | Lyon                                                                                                                                                              |
+| Transit: Bee Network                        | 02      | 01   | 00             | 03 0c 12     | ?? ?? ?? ?? ??             | Configuration                                | Greater Manchester                                                                                                                                                |
+| Transit: RLA                                | 02      | 01   | 00             | 03 0c 54     | 00 00 00 00 00             | Sniffing/Configuration                       | Régie Ligne d'Azur                                                                                                                                                |
 | Access                                      | 02      | 02   | XX             | XX XX XX     | NA/XX XX XX XX XX XX XX XX | Assumption based on other data               | TCI refers to a pass provider; Data is reader group identifier; For passes with reader identifier, having more than one with the same TCI breaks usual logic      |
 | Access: Venue                               | 02      | 02   | 00             | XX XX XX     | NA                         | HID Reader configuration manual              |                                                                                                                                                                   |
 | Access: Placeholder                         | 02      | 02   | 00             | 02 ff ff     | NA                         | File                                         | Used as a default value on development passes & unconfigured readers; Also encountered for hospitality passes, before they're configured for a particular booking |
@@ -628,22 +634,40 @@ Especially interesting (missing) are the following:
 - TCIs of transit agencies that use EMV only (transit agency list at [smp-device-content](https://smp-device-content.apple.com/static/region/v2/marketgeos-ad96b072-bd96-4d3c-aff6-6cc477f0d88a.json)):
   - United Kingdom:
     - London (Possibly different for buses?);
+    - Edinburgh;
   - United States:
-    - New York (MTA);
+    - Dallas (DART);
+    - Houston (METRO);
+    - Orange County (OCTA);
+    - Philadelphia (SEPTA);
+    - San Diego (MTS);
+    - Seattle (ORCA);
   - Australia:
     - Sydney (NSW Transport);
+    - Melbourne;
+    - Perth (Transperth);
   - France:
     - Dreux;
-    - Lyon;
     - Montargis;
     - Nevers;
-    - Tarbes-Lourdes.
+    - Tarbes-Lourdes;
+    - Toulouse (Tisséo).
   - Estonia:
+    - Tallinn;
     - Tartu.
   - Finland:
     - Turku.
   - Belarus:
     - Minsk.
+  - Italy:
+    - Turin;
+    - Tuscany.
+  - Saudi Arabia:
+    - Riyadh.
+  - Taiwan:
+    - Taipei.
+  - Russia:
+    - Kazan.
 - Access passes and keys (There might be many unknown variations, so any samples would be welcome):
   - University;
   - Office;
