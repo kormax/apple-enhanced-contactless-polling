@@ -76,12 +76,13 @@ Other features use ECP as well:
 Reader side:
 * Can be implemented in software on most devices, provided that low-level access to NFC hardware is available. In some cases, it is required to re-implement parts of the protocol stack in the software when doing so.  
   * HALs/Libraries for most popular chips contain separate confidential versions that include ECP support and are given to approved partners only, but a homebrew solution is easy to implement.  
-  * Proof of concept was successfully tested using PN532, PN5180, ST25R3916(B), MFRC522 chips and PCSCV2 readers; For information about those chips and how ECP can be implemented on them, visit the [Examples](./examples/README.md) page.
-* iOS has special reader APIs that make the device emit specific ECP frames:
+  * Proof of concept was successfully tested using PN532, PN5180, ST25R3916(B), MFRC522 chips and PCSCV2 readers; For information about those chips and how ECP can be implemented on them, visit the [Readers](./readers/README.md) page.
+* On iOS, the ECP frame sent by the device depends on the reader session (see [Core NFC](./readers/README.md#apple-core-nfc)):
   *  NFCVASReaderSession, PaymentCardReaderSession for VAS;
   *  MobileDocumentReaderSession for Identity;
   *  When using other derivatives of NFCReaderSession, the device emits the Ignore frame so that other Apple devices don't react to it.
-* Some Android-based handheld reader manufacturers have implemented this feature in their software.  
+* Some manufacturers of Android-based handheld readers have implemented this feature through proprietary libraries and APIs.
+* Starting with Android 17, it is also possible to send ECP frames as [Polling Loop Annotations](https://developer.android.com/reference/android/nfc/NfcAdapter#EXTRA_READER_TECH_A_POLLING_LOOP_ANNOTATION) in [Reader Mode](./readers/README.md#android-reader-mode) on supported devices.
   
 Device side:
 * Implemented using a customized CRS applet;
@@ -916,7 +917,7 @@ A couple of tips:
 - Material provided here has been collected using publicly available methods, without access to the original specification. Do not consider the provided material as the only source of truth, as some assumptions and descriptions made might end up being false or not fully correct. This repository intends to get as close as possible to the truth, which might take some time and collaboration.
 - Information provided in this repository is intended for educational, research, and personal use. Its use in any other way is not encouraged.  
 - **Beware** that ECP, just like any other proprietary technology, might be subject to legal protections depending on the jurisdiction. The mere fact of it being reverse-engineered **does not** always mean that it can be used in a commercial product as-is without causing an infringement. For use in commercial applications, you should contact Apple through official channels in order to get approval.
-- For tips on implementation, code examples, an overview of verified modules, refer to [Examples](./examples/README.md) directory;
+- For tips on implementation, code examples, an overview of verified modules, refer to [Readers](./readers/README.md) directory;
 - For a code-friendly database of ECP frames, refer to the [Resources](./resources/) directory.
 
 
