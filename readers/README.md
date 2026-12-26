@@ -4,8 +4,6 @@ Depending on the reader, ECP can be implemented in a couple of ways:
 - If polling is handled by the reader firmware, it may be possible to [configure the ECP frame](#readers-with-configurable-ecp-support) via proprietary commands;
 - If the hardware provides direct control over the polling loop, it is possible to [implement ECP in software](#hardware-with-low-level-nfc-access).
 
-In case of [Core NFC](#apple-core-nfc), iOS chooses the frame depending on the type of reader session.
-
 
 # Readers with configurable ECP support
 
@@ -27,7 +25,7 @@ Readers and platforms:
 
 In this section, unless mentioned otherwise, `6A 02 C3 02 02 02 FF FF` is used as an example of an [ECP2 frame](../README.md#frame-format), with `02 FF FF` being a placeholder TCI. Byte values are given in hex. CRC A/B is omitted.
 
-<sub>Information on reader configuration commands was collected from [reader documentation and software analysis](#references). Command support depends on the firmware version. The commands haven't been tested on actual readers.</sub>
+<sub>Information on reader configuration commands was collected from [reader documentation and software analysis](#references). Command support depends on the firmware version. Some commands haven't been tested on actual readers.</sub>
 
 
 ## Apple Platform SSO

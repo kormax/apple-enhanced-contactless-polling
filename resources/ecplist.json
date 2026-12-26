@@ -1,232 +1,883 @@
 [
     {
+        "type": "vasorpay",
         "value": "6a01000000",
         "name": "VAS or payment",
         "description": "Used when a reader needs a pass or a payment card. Sometimes called VAS over Payment",
         "selectable": true,
-        "aids": [
-            "4f53452e5641532e3031",
-            "325041592e5359532e4444463031"
+        "applications": [
+            {"protocol": "apple_vas", "iso7816DfName": "4f53452e5641532e3031"},
+            {"protocol": "emv", "iso7816DfName": "325041592e5359532e4444463031"}
         ]
     },
     {
+        "type": "vasandpay",
         "value": "6a01000001",
         "name": "VAS and payment",
         "description": "Also called single tap mode. Displays pass info under a payment card. Allows reading multiple passes with different ids in one tap",
         "selectable": true,
-        "aids": [
-            "4f53452e5641532e3031",
-            "325041592e5359532e4444463031"
+        "applications": [
+            {"protocol": "apple_vas", "iso7816DfName": "4f53452e5641532e3031"},
+            {"protocol": "emv", "iso7816DfName": "325041592e5359532e4444463031"}
         ]
     },
     {
+        "type": "vasonly",
         "value": "6a01000002",
         "name": "VAS only",
         "description": "Used when a reader requests passes only",
         "selectable": true,
-        "aids": [
-            "4f53452e5641532e3031"
+        "applications": [
+            {"protocol": "apple_vas", "iso7816DfName": "4f53452e5641532e3031"}
         ]
     },
     {
+        "type": "payonly",
         "value": "6a01000003",
         "name": "Payment only",
         "description": "Used when a reader requests payment cards only, triggers one to show up. As any other VAS frame, disables express mode for chinese transit cards",
-        "selectable": false,
-        "aids": []
+        "selectable": false
     },
     {
+        "type": "gymkit",
         "value": "6a01c30000",
         "name": "GymKit",
-        "description": "Device responds to select with UID 00010203",
+        "description": "Used to pair Apple Watch with equipment supporting Apple GymKit. Device responds to poll with UID 00010203",
         "selectable": true,
-        "aids": [
-            "d2760000850100"
+        "applications": [
+            {"protocol": "ndef", "iso7816DfName": "d2760000850100"}
         ]
     },
     {
+        "type": "ignore",
         "value": "6a01cf0000",
-        "name": "Ignore",
+        "name": "Ignore: (ECP1)",
         "description": "iPhones before IOS17 emit this frame so that other Apple devices don't react to the field during background reading. Also emitted during NFCReaderSession subtypes",
-        "selectable": false,
-        "aids": []
+        "selectable": false
     },
-
-    
     {
+        "type": "transit",
+        "key": ["ventra", "chicago"],
         "value": "6a02c801000300000000000000",
         "name": "Transit: Ventra",
-        "description": "",
+        "description": "Chicago",
         "selectable": true,
-        "aids": [
-            "325041592e5359532e4444463031",
-            "a0000000049101"
+        "applications": [
+            {"protocol": "emv", "iso7816DfName": "325041592e5359532e4444463031"},
+            {"protocol": "emv", "iso7816DfName": "a0000000049101"}
         ]
     },
     {
+        "type": "transit",
+        "key": ["hopcard", "portland", "hopfastpass"],
         "value": "6a02c801000304000000000000",
         "name": "Transit: HOP Fastpass",
-        "description": "",
+        "description": "Portland",
         "selectable": true,
-        "aids": [
-            "325041592e5359532e4444463031",
-            "a0000000049100"
+        "applications": [
+            {"protocol": "emv", "iso7816DfName": "325041592e5359532e4444463031"},
+            {"protocol": "emv", "iso7816DfName": "a0000000049100"}
         ]
     },
     {
+        "type": "transit",
+        "key": ["marta", "atlanta", "breeze"],
+        "value": "6a02c801000304080000000000",
+        "name": "Transit: MARTA",
+        "description": "Atlanta",
+        "selectable": true,
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "a00000039656434103f2145000000000", "iso7816FileId": "ea00", "desfireAid": "f21450"}
+        ]
+    },
+    {
+        "type": "transit",
+        "key": ["wmata", "smarttrip", "washington"],
         "value": "6a02c801000300010000000000",
         "name": "Transit: WMATA",
-        "description": "",
+        "description": "Washington, DC",
         "selectable": true,
-        "aids": [
-            "637001ff574d415441"
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "637001ff574d415441", "iso7816FileId": "0001", "desfireAid": "000001"}
         ]
     },
     {
+        "type": "transit",
+        "key": ["mbta", "boston"],
+        "value": "6a02c801000300037f00000000",
+        "name": "Transit: MBTA",
+        "description": "Boston",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["tfl", "london", "emv"],
         "value": "6a02c801000300027900000000",
         "name": "Transit: TFL",
-        "description": "Found by a member of Proxmark community. Data bytes define a mask of supported EMV payment networks for fallback. In this case: Amex, Visa, Mastercard, Maestro, Vpay",
-        "selectable": true,
-        "aids": [
-            "325041592e5359532e4444463031"
-        ]
+        "description": "Found by a member of Proxmark community. Data bytes define a mask of supported EMV payment networks for fallback. In this case: Amex, Mastercard and Visa",
+        "selectable": true
     },
     {
+        "type": "transit",
+        "key": ["brisbane"],
+        "value": "6a02c801000300040000000000",
+        "name": "Transit: Brisbane",
+        "description": "Brisbane",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["latap", "losangeles"],
         "value": "6a02c801000300050000000000",
-        "name": "Transit: LA TAP",
-        "description": "",
+        "name": "Transit: LA Tap",
+        "description": "Los Angeles",
         "selectable": true,
-        "aids": [
-            "637001ff4c41"   
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "637001ff4c41", "iso7816FileId": "0001", "desfireAid": "000001"}
         ]
     },
     {
+        "type": "transit",
+        "key": ["mta", "newyork", "omny"],
+        "value": "6a02c801000300060000000000",
+        "name": "Transit: MTA",
+        "description": "New York",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["clipper", "sanfrancisco"],
         "value": "6a02c801000300070000000000",
         "name": "Transit: Clipper",
-        "description": "",
+        "description": "San Francisco Bay Area",
         "selectable": true,
-        "aids": [
-            "637001ff434c4950504552"
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "637001ff434c4950504552", "iso7816FileId": "2119", "desfireAid": "f21191"}
         ]
     },
     {
+        "type": "transit",
+        "key": ["skane", "skanetrafiken", "malmo"],
+        "value": "6a02c801000308007800000000",
+        "name": "Transit: Skåne",
+        "description": "Malmö",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["navigo", "idfm", "paris"],
         "value": "6a02c8010003095a0000000000",
         "name": "Transit: Navigo",
-        "description": "",
+        "description": "Paris",
         "selectable": true,
-        "aids": [
-            "A0000004040125"
+        "applications": [
+            {"protocol": "cna_calypso", "iso7816DfName": "a00000040401250901"}
         ]
     },
-
     {
-        "value": "6a02c3020002ffff",
-        "name": "Access: Hotel: Hilton",
-        "description": "TCI might be a wildcard before a reservation is made",
+        "type": "transit",
+        "key": ["presto", "toronto"],
+        "value": "6a02c801000309600000000000",
+        "name": "Transit: Presto",
+        "description": "Toronto",
         "selectable": true,
-        "aids": []
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "a00000039656434103f2142000000000", "iso7816FileId": "f214", "desfireAid": "f21420"}
+        ]
     },
-
     {
+        "type": "transit",
+        "key": ["kpt", "kyiv"],
+        "value": "6a02c80100030a857800000000",
+        "name": "Transit: KPT",
+        "description": "Kyiv",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["lyon"],
+        "value": "6a02c80100030b300000000000",
+        "name": "Transit: Lyon",
+        "description": "Lyon",
+        "selectable": true
+    },
+    {
+        "type": "transit",
+        "key": ["beenetwork", "manchester"],
+        "value": "6a02c80100030c120000000000",
+        "name": "Transit: Bee Network",
+        "description": "Greater Manchester",
+        "selectable": true,
+        "applications": [
+            {"protocol": "mifare_desfire", "iso7816DfName": "a0000002164954534f2d31", "desfireAid": "a00216"}
+        ]
+    },
+    {
+        "type": "transit",
+        "key": ["regielignedazur", "rla", "nice"],
+        "value": "6a02c80100030c540000000000",
+        "name": "Transit: RLA",
+        "description": "Régie Ligne d'Azur, Nice",
+        "selectable": true,
+        "applications": [
+            {"protocol": "cna_calypso", "iso7816DfName": "a0000004040125092001"}
+        ]
+    },
+    {
+        "type": "access",
+        "key": ["placeholder", "demo"],
+        "value": "6a02c3020002ffff",
+        "name": "Access: Placeholder",
+        "description": "Used as a default value on development passes and unconfigured readers. Also encountered for hospitality passes, before they're configured for a particular booking",
+        "selectable": true
+    },
+    {
+        "type": "access",
+        "key": ["test"],
+        "value": "6a02c30200020000",
+        "name": "Access: Test",
+        "description": "Test value",
+        "selectable": true
+    },
+    {
+        "type": "access",
+        "key": ["intuitdome", "intuit"],
+        "value": "6a02c30200023c20",
+        "name": "Access: Intuit Dome",
+        "description": "",
+        "selectable": true
+    },
+    {
+        "type": "access",
+        "subtype": "seos",
+        "key": ["seos", "seos1"],
+        "value": "6a01820000",
+        "name": "Access: Seos: (ECP1)",
+        "description": "Only known access-related ECP1 frame",
+        "selectable": true,
+        "applications": [
+            {"protocol": "hid_seos", "iso7816DfName": "a0000004400001010001"}
+        ]
+    },
+    {
+        "type": "access",
+        "subtype": "seos",
+        "key": ["seos", "seos2"],
+        "value": "6a02c30202820000",
+        "name": "Access: Seos: (ECP2)",
+        "description": "iOS handles this frame in the same way as its ECP1 variant",
+        "selectable": true,
+        "applications": [
+            {"protocol": "hid_seos", "iso7816DfName": "a0000004400001010001"}
+        ]
+    },
+    {
+        "type": "access",
+        "subtype": "home",
+        "key": ["homekey"],
         "value": "6a02cb0206021100deadbeefdeadbeef",
-        "name": "Access: Home Key",
+        "name": "Access: Home: HomeKey",
         "description": "Last 8 bytes refer to reader group identifier, common for all readers in same home installation, allows to differentiate between keys for different homes",
         "selectable": true,
-        "aids": [
-            "a0000008580101"
+        "applications": [
+            {"protocol": "apple_home_key", "iso7816DfName": "a0000008580101"}
         ]
     },
-
     {
+        "type": "access",
+        "subtype": "home",
+        "key": ["aliro"],
+        "value": "6a02cb0206204220deadbeefdeadbeef",
+        "name": "Access: Home: Aliro",
+        "description": "Last 8 bytes refer to reader group identifier, common for all readers in same home installation, allows to differentiate between keys for different homes",
+        "selectable": true,
+        "applications": [
+            {"protocol": "csa_aliro", "iso7816DfName": "a000000909acce5501"}
+        ]
+    },
+    {
+        "type": "access",
+        "subtype": "automotive",
+        "key": ["charger"],
+        "value": "6a02c30201010fff",
+        "name": "Access: Automotive: Charger (Ignore)",
+        "description": "Acts as an alternative to Ignore",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["bmw", "mini"],
         "value": "6a02c30209010001",
-        "name": "Access: Car Pairing: BMW",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for BMW",
-        "selectable": false,
-        "aids": []
+        "name": "Access: Car Pairing: BMW/MINI",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for BMW/MINI",
+        "selectable": false
     },
     {
-        "value": "6a02c30209010201",
-        "name": "Access: Car Pairing: Mercedes",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Mercedes",
-        "selectable": false,
-        "aids": []
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["gmc"],
+        "value": "6a02c30209010021",
+        "name": "Access: Car Pairing: GMC",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for GMC",
+        "selectable": false
     },
     {
-        "value": "6a02c30209010051",
-        "name": "Access: Car Pairing: Genesis",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Genesis",
-        "selectable": false,
-        "aids": []
-    },
-    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["kia"],
         "value": "6a02c30209010041",
         "name": "Access: Car Pairing: KIA",
         "description": "Device does not respond to poll after this frame. Displays a car pairing popup for KIA",
-        "selectable": false,
-        "aids": []
+        "selectable": false
     },
     {
-        "value": "6a02c30209010301",
-        "name": "Access: Car Pairing: Hyundai",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Hyundai",
-        "selectable": false,
-        "aids": []
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["genesis"],
+        "value": "6a02c30209010051",
+        "name": "Access: Car Pairing: Genesis",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Genesis",
+        "selectable": false
     },
     {
-        "value": "6a02c30209010701",
-        "name": "Access: Car Pairing: BYD",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for BYD",
-        "selectable": false,
-        "aids": []
-    },
-    {
-        "value": "6a02c30209010241",
-        "name": "Access: Car Pairing: Denza",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Denza",
-        "selectable": false,
-        "aids": []
-    },
-    {
-        "value": "6a02c302090102b1",
-        "name": "Access: Car Pairing: YW",
-        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for YW",
-        "selectable": false,
-        "aids": []
-    },
-    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lotus"],
         "value": "6a02c30209010091",
         "name": "Access: Car Pairing: Lotus",
         "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lotus",
-        "selectable": false,
-        "aids": []
+        "selectable": false
     },
-
-
     {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["nio", "nio1"],
+        "value": "6a02c302090100a1",
+        "name": "Access: Car Pairing: NIO (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for NIO",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["nio2"],
+        "value": "6a02c302090100b1",
+        "name": "Access: Car Pairing: NIO (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for NIO",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["seat"],
+        "value": "6a02c302090100d1",
+        "name": "Access: Car Pairing: SEAT",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for SEAT",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["skoda"],
+        "value": "6a02c302090100e1",
+        "name": "Access: Car Pairing: Skoda",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Skoda",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["volkswagen", "vw"],
+        "value": "6a02c30209010101",
+        "name": "Access: Car Pairing: Volkswagen",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Volkswagen",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["audi"],
+        "value": "6a02c30209010111",
+        "name": "Access: Car Pairing: Audi",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Audi",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["porsche"],
+        "value": "6a02c30209010121",
+        "name": "Access: Car Pairing: Porsche",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Porsche",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["polestar", "plst", "polestar1"],
+        "value": "6a02c30209010131",
+        "name": "Access: Car Pairing: Polestar (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Polestar",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["cadillac"],
+        "value": "6a02c30209010161",
+        "name": "Access: Car Pairing: Cadillac",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Cadillac",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["chevrolet"],
+        "value": "6a02c30209010171",
+        "name": "Access: Car Pairing: Chevrolet",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Chevrolet",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lynkco"],
+        "value": "6a02c302090101a1",
+        "name": "Access: Car Pairing: Lynk & Co",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lynk & Co",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["zeekr"],
+        "value": "6a02c302090101b1",
+        "name": "Access: Car Pairing: Zeekr",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Zeekr",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["smart"],
+        "value": "6a02c302090101e1",
+        "name": "Access: Car Pairing: Smart",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Smart",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["mercedes"],
+        "value": "6a02c30209010201",
+        "name": "Access: Car Pairing: Mercedes",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Mercedes",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["ram"],
+        "value": "6a02c30209010221",
+        "name": "Access: Car Pairing: RAM",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for RAM",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["denza"],
+        "value": "6a02c30209010241",
+        "name": "Access: Car Pairing: Denza",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Denza",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["volvo1"],
+        "value": "6a02c30209010291",
+        "name": "Access: Car Pairing: Volvo (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Volvo",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["polestar2"],
+        "value": "6a02c302090102a1",
+        "name": "Access: Car Pairing: Polestar (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Polestar",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["yw"],
+        "value": "6a02c302090102b1",
+        "name": "Access: Car Pairing: YW",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for YW",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["fcb"],
+        "value": "6a02c302090102d1",
+        "name": "Access: Car Pairing: FCB",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for FCB",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["rivian"],
+        "value": "6a02c302090102e1",
+        "name": "Access: Car Pairing: Rivian",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Rivian",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["hyundai"],
+        "value": "6a02c30209010301",
+        "name": "Access: Car Pairing: Hyundai",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Hyundai",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["exeed"],
+        "value": "6a02c30209010311",
+        "name": "Access: Car Pairing: Exeed",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Exeed",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["jetour"],
+        "value": "6a02c30209010331",
+        "name": "Access: Car Pairing: Jetour",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Jetour",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lucid"],
+        "value": "6a02c30209010351",
+        "name": "Access: Car Pairing: Lucid",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lucid",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["xpeng"],
+        "value": "6a02c30209010381",
+        "name": "Access: Car Pairing: Xpeng",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Xpeng",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["hongqi"],
+        "value": "6a02c302090103b1",
+        "name": "Access: Car Pairing: Hongqi",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Hongqi",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["volvo", "volvo2"],
+        "value": "6a02c30209010401",
+        "name": "Access: Car Pairing: Volvo (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Volvo",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["honda"],
+        "value": "6a02c30209010421",
+        "name": "Access: Car Pairing: Honda",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Honda",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["saicaudi"],
+        "value": "6a02c30209010461",
+        "name": "Access: Car Pairing: SAIC Audi",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for SAIC Audi",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["fawaudi"],
+        "value": "6a02c30209010481",
+        "name": "Access: Car Pairing: FAW Audi",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for FAW Audi",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lexus", "lexus1"],
+        "value": "6a02c30209010511",
+        "name": "Access: Car Pairing: Lexus (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lexus",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["toyotagr"],
+        "value": "6a02c30209010521",
+        "name": "Access: Car Pairing: Toyota (GR)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Toyota (GR)",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["voyah", "voyah1"],
+        "value": "6a02c30209010551",
+        "name": "Access: Car Pairing: Voyah (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Voyah",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["voyah2"],
+        "value": "6a02c30209010561",
+        "name": "Access: Car Pairing: Voyah (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Voyah",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["tata", "tatamotors"],
+        "value": "6a02c30209010581",
+        "name": "Access: Car Pairing: Tata Motors",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Tata Motors",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["fawtoyota"],
+        "value": "6a02c302090105c1",
+        "name": "Access: Car Pairing: FAW Toyota",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for FAW Toyota",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["gactoyota", "gactoyota1"],
+        "value": "6a02c302090105d1",
+        "name": "Access: Car Pairing: GAC Toyota",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for GAC Toyota",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lexus2"],
+        "value": "6a02c302090105e1",
+        "name": "Access: Car Pairing: Lexus (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lexus",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["toyota", "toyota1"],
+        "value": "6a02c30209010601",
+        "name": "Access: Car Pairing: Toyota (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Toyota",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["leapmotor"],
+        "value": "6a02c30209010611",
+        "name": "Access: Car Pairing: Leapmotor",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Leapmotor",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["xiaomi"],
+        "value": "6a02c30209010631",
+        "name": "Access: Car Pairing: Xiaomi",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Xiaomi",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["volkswagenchina", "volkswagenchina1"],
+        "value": "6a02c30209010671",
+        "name": "Access: Car Pairing: Volkswagen China (1)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Volkswagen China",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["mahindra"],
+        "value": "6a02c30209010691",
+        "name": "Access: Car Pairing: Mahindra",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Mahindra",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["haval"],
+        "value": "6a02c302090106b1",
+        "name": "Access: Car Pairing: Haval",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Haval",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["tank"],
+        "value": "6a02c302090106d1",
+        "name": "Access: Car Pairing: Tank",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Tank",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["wey"],
+        "value": "6a02c302090106e1",
+        "name": "Access: Car Pairing: WEY",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for WEY",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["byd"],
+        "value": "6a02c30209010701",
+        "name": "Access: Car Pairing: BYD",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for BYD",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["saicvolkswagen"],
+        "value": "6a02c30209010721",
+        "name": "Access: Car Pairing: SAIC Volkswagen",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for SAIC Volkswagen",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["gactoyota2"],
+        "value": "6a02c30209010751",
+        "name": "Access: Car Pairing: GAC-Toyota",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for GAC-Toyota",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["volkswagenchina2"],
+        "value": "6a02c30209010781",
+        "name": "Access: Car Pairing: Volkswagen China (2)",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Volkswagen China",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["fawvolkswagen"],
+        "value": "6a02c30209010791",
+        "name": "Access: Car Pairing: FAW Volkswagen",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for FAW Volkswagen",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["mg", "saicmg"],
+        "value": "6a02c302090107a1",
+        "name": "Access: Car Pairing: SAIC MG",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for SAIC MG",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["roewe"],
+        "value": "6a02c302090107c1",
+        "name": "Access: Car Pairing: Roewe",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Roewe",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["freelander"],
+        "value": "6a02c30209010f31",
+        "name": "Access: Car Pairing: Freelander",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Freelander",
+        "selectable": false
+    },
+    {
+        "type": "access",
+        "subtype": "pairing",
+        "key": ["lincoln"],
+        "value": "6a02c30209010f81",
+        "name": "Access: Car Pairing: Lincoln",
+        "description": "Device does not respond to poll after this frame. Displays a car pairing popup for Lincoln",
+        "selectable": false
+    },
+    {
+        "type": "identity",
         "value": "6a0281030000",
         "name": "Identity",
         "description": "Used for reading ISO18013 digital IDs",
         "selectable": true,
-        "aids": [
-            "d2760000850100"
+        "applications": [
+            {"protocol": "ndef", "iso7816DfName": "d2760000850100"}
         ]
     },
-
-
     {
+        "type": "namedrop",
         "value": "6a02890500010001deadbeef6969",
         "name": "NameDrop",
         "description": "Triggers a warp animation. Device does not respond to poll after this frame, but it serves as a trigger for AirDrop frame. Data part contains BLE MAC address",
-        "selectable": false,
-        "aids": []
+        "selectable": false
     },
     {
+        "type": "airdrop",
         "value": "6a02890500010000000000000000",
         "name": "AirDrop",
-        "description": "Only sent if sees a NameDrop frame of other device. Device responds to select with UID 00010203",
+        "description": "Only sent if sees a NameDrop frame of other device. Device responds to poll with UID 00010203",
         "selectable": true,
-        "aids": [
-            "a000000858044f53452e4348"
+        "applications": [
+            {"protocol": "apple_airdrop", "iso7816DfName": "a000000858044f53452e4348"}
         ]
     }
 ]
